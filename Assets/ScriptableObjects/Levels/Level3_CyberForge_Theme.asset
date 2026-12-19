@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79f17b72dfce5411789621bab7ac54db, type: 3}
+  m_Name: Level3_CyberForge_Theme
+  m_EditorClassIdentifier: Lumines.Runtime::Lumines.Skins.LevelThemeConfig
+  LevelName: Cyber Forge
+  Subtitle: Overclock Protocol
+  SquaresToAdvance: 18
+  Bpm: 136
+  BeatsPerSweep: 6
+  GravityDropInterval: 0.62
+  BlockSkins: {fileID: 11400000, guid: 7cfd73fc85a4340578ab09a75813e6d7, type: 2}
+  SpecialSpawns:
+    SpecialChancePerCell: 0.21
+    ChainWeight: 1.4
+    FreezeWeight: 1.1
+    OverdriveWeight: 1.5
+    ReverseWeight: 1.3
+    BombWeight: 1.4
+    ColorDrainWeight: 1
+    DrillWeight: 1.4
+    ChameleonWeight: 1.2
+    PaintWeight: 1.2
+    MagnetWeight: 1.3
+    HeavyStoneWeight: 1.1
+    LockedIceWeight: 1.1
+    GhostWeight: 1.1
+  VisualizerPreset: 1
+  VisualizerPrimaryColor: {r: 1, g: 0.62, b: 0.1, a: 1}
+  VisualizerSecondaryColor: {r: 0.16, g: 0.62, b: 1, a: 1}
+  VisualizerAccentColor: {r: 1, g: 0.78, b: 0.25, a: 1}
+  SkyBackgroundColor: {r: 0.055, g: 0.025, b: 0.065, a: 1}
+  MusicProfile:
+    RootMidiNote: 40
+    ScaleSemitones: 0000000001000000030000000500000007000000080000000a0000000c000000
+    SynthBrightness: 0.85
+    BassPunch: 0.95
+    ArpSubdivision: 4

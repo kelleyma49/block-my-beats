@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79f17b72dfce5411789621bab7ac54db, type: 3}
+  m_Name: Level2_CrystalDrift_Theme
+  m_EditorClassIdentifier: Lumines.Runtime::Lumines.Skins.LevelThemeConfig
+  LevelName: Crystal Drift
+  Subtitle: Refracted Echoes
+  SquaresToAdvance: 15
+  Bpm: 126
+  BeatsPerSweep: 8
+  GravityDropInterval: 0.72
+  BlockSkins: {fileID: 11400000, guid: 353a5c2ae8e8a4567892522b0ef77035, type: 2}
+  SpecialSpawns:
+    SpecialChancePerCell: 0.19
+    ChainWeight: 1.5
+    FreezeWeight: 1.3
+    OverdriveWeight: 1.1
+    ReverseWeight: 1.2
+    BombWeight: 1
+    ColorDrainWeight: 0.8
+    DrillWeight: 1
+    ChameleonWeight: 1.5
+    PaintWeight: 1.1
+    MagnetWeight: 1.1
+    HeavyStoneWeight: 0.9
+    LockedIceWeight: 1.4
+    GhostWeight: 1.1
+  VisualizerPreset: 2
+  VisualizerPrimaryColor: {r: 0.2, g: 1, b: 0.72, a: 1}
+  VisualizerSecondaryColor: {r: 0.64, g: 0.34, b: 1, a: 1}
+  VisualizerAccentColor: {r: 0.62, g: 0.96, b: 1, a: 1}
+  SkyBackgroundColor: {r: 0.03, g: 0.025, b: 0.095, a: 1}
+  MusicProfile:
+    RootMidiNote: 48
+    ScaleSemitones: 0000000002000000040000000600000007000000090000000b0000000c000000
+    SynthBrightness: 0.35
+    BassPunch: 0.65
+    ArpSubdivision: 4

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6905ea54f6b1446ffa4461789652cad7, type: 3}
+  m_Name: Level3_CyberForge_SkinSet
+  m_EditorClassIdentifier: Lumines.Runtime::Lumines.Skins.BlockSkinSet
+  SkinName: Cyber Forge (OctagonalPlate)
+  FallbackShapeStyle: 2
+  ColorABlockPrefab: {fileID: 3952602761703780386, guid: f3f8f6e05879d4c918b44365d0d80fe2, type: 3}
+  ColorBBlockPrefab: {fileID: 3856847364449601722, guid: 0f19f5423cc7e4c7f9eef87c62d833bf, type: 3}
+  HeavyStonePrefab: {fileID: 5332596293242415579, guid: bc1f24b1345e641559542ffc691bbc5f, type: 3}
+  SpecialPrefabOverrides: []
+  ColorA: {r: 1, g: 0.62, b: 0.1, a: 1}
+  ColorB: {r: 0.16, g: 0.62, b: 1, a: 1}
+  HeavyStoneColor: {r: 0.28, g: 0.3, b: 0.34, a: 1}
+  MatchedHighlightColor: {r: 1, g: 0.96, b: 0.72, a: 1}
+  TimelineBarColor: {r: 1, g: 0.78, b: 0.25, a: 1}
+  BoardFrameColor: {r: 0.2629, g: 0.1559, b: 0.0727, a: 1}
+  Metallic: 0.72
+  Smoothness: 0.76
+  BaseEmissionIntensity: 0.55
+  MatchedEmissionIntensity: 1.95

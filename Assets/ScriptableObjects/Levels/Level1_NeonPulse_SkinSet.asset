@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6905ea54f6b1446ffa4461789652cad7, type: 3}
+  m_Name: Level1_NeonPulse_SkinSet
+  m_EditorClassIdentifier: Lumines.Runtime::Lumines.Skins.BlockSkinSet
+  SkinName: Neon Pulse (BeveledCube)
+  FallbackShapeStyle: 0
+  ColorABlockPrefab: {fileID: 2205664230597743675, guid: 417fa9b0e53b948f0ac419de2e207714, type: 3}
+  ColorBBlockPrefab: {fileID: 8739666416282318164, guid: bf38271fc789f46c5b40817d0e0280ae, type: 3}
+  HeavyStonePrefab: {fileID: 9008859743313620497, guid: 5ff3c9083aee249deb54068974b0ce60, type: 3}
+  SpecialPrefabOverrides: []
+  ColorA: {r: 0.08, g: 0.88, b: 1, a: 1}
+  ColorB: {r: 1, g: 0.22, b: 0.62, a: 1}
+  HeavyStoneColor: {r: 0.32, g: 0.36, b: 0.44, a: 1}
+  MatchedHighlightColor: {r: 1, g: 0.96, b: 0.72, a: 1}
+  TimelineBarColor: {r: 0.25, g: 1, b: 0.85, a: 1}
+  BoardFrameColor: {r: 0.0371, g: 0.2209, b: 0.2863, a: 1}
+  Metallic: 0.32
+  Smoothness: 0.84
+  BaseEmissionIntensity: 0.55
+  MatchedEmissionIntensity: 1.95

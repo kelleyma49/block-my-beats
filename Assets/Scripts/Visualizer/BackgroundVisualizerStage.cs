@@ -1,0 +1,147 @@
+using System.Collections.Generic;
+using UnityEngine;
+using Lumines.Skins;
+
+namespace Lumines.Visualizer
+{
+    /// <summary>
+    /// Orchestrates the 3D background visualization canvas behind the Lumines playfield.
+    /// Manages preset switching, reactive 3D stage lighting, sky color, and smooth parallax camera sway.
+    /// </summary>
+    public class BackgroundVisualizerStage : MonoBehaviour
+    {
+        public VisualizerInputHub InputHub;
+        public Camera MainCamera;
+        public Light KeyLight;
+        public Light RimLight;
+
+        [SerializeField] private VisualizerPresetType _activePreset = VisualizerPresetType.HarmonicSphere;
+        public VisualizerPresetType ActivePreset => _activePreset;
+
+        private readonly Dictionary<VisualizerPresetType, VisualizerModuleBase> _modules = new();
+        private Vector3 _cameraBasePos;
+        private Quaternion _cameraBaseRot;
+        private bool _cameraCaptured;
+        private float _elapsed;
+
+        public string ActivePresetName => _modules.TryGetValue(_activePreset, out var m) ? m.DisplayName : _activePreset.ToString();
+
+        private void Awake()
+        {
+            if (InputHub == null) InputHub = GetComponent<VisualizerInputHub>() ?? gameObject.AddComponent<VisualizerInputHub>();
+            if (MainCamera == null) MainCamera = Camera.main;
+            EnsureStageLights();
+            BuildAllModules();
+            SetPreset(_activePreset);
+        }
+
+        private void Start()
+        {
+            CaptureCameraBase();
+        }
+
+        private void CaptureCameraBase()
+        {
+            if (MainCamera == null) MainCamera = Camera.main;
+            if (MainCamera != null && !_cameraCaptured)
+            {
+                _cameraBasePos = MainCamera.transform.position;
+                _cameraBaseRot = MainCamera.transform.rotation;
+                _cameraCaptured = true;
+            }
+        }
+
+        private void EnsureStageLights()
+        {
+            if (RimLight == null)
+            {
+                var rimGo = new GameObject("VisualizerRimLight");
+                rimGo.transform.SetParent(transform, false);
+                rimGo.transform.localPosition = new Vector3(0f, 3f, 8f);
+                RimLight = rimGo.AddComponent<Light>();
+                RimLight.type = LightType.Point;
+                RimLight.range = 40f;
+                RimLight.intensity = 6f;
+            }
+        }
+
+        private void BuildAllModules()
+        {
+            if (_modules.Count > 0) return;
+
+            RegisterModule<HarmonicSphereVisualizer>(VisualizerPresetType.HarmonicSphere, "Module_HarmonicSphere");
+            RegisterModule<SynthwaveTerrainVisualizer>(VisualizerPresetType.SynthwaveTerrain, "Module_SynthwaveTerrain");
+            RegisterModule<CrystalVortexVisualizer>(VisualizerPresetType.CrystalVortex, "Module_CrystalVortex");
+            RegisterModule<NebulaConstellationVisualizer>(VisualizerPresetType.NebulaConstellation, "Module_NebulaConstellation");
+        }
+
+        private void RegisterModule<T>(VisualizerPresetType preset, string goName) where T : VisualizerModuleBase
+        {
+            Transform existing = transform.Find(goName);
+            GameObject go = existing != null ? existing.gameObject : new GameObject(goName);
+            go.transform.SetParent(transform, false);
+            var mod = go.GetComponent<T>() ?? go.AddComponent<T>();
+            mod.BuildSceneGeometry();
+            _modules[preset] = mod;
+        }
+
+        public void SetPreset(VisualizerPresetType preset)
+        {
+            BuildAllModules();
+            _activePreset = preset;
+            foreach (var kvp in _modules)
+            {
+                kvp.Value.SetVisible(kvp.Key == preset);
+            }
+        }
+
+        public void CyclePreset()
+        {
+            int next = ((int)_activePreset + 1) % 4;
+            SetPreset((VisualizerPresetType)next);
+        }
+
+        private void Update()
+        {
+            if (InputHub == null) return;
+            float dt = Time.deltaTime;
+            _elapsed += dt;
+
+            if (_modules.TryGetValue(_activePreset, out var activeMod))
+            {
+                activeMod.UpdateVisualizer(InputHub, dt, _elapsed);
+            }
+
+            // Reactive 3D stage lighting & sky color
+            if (MainCamera != null)
+            {
+                CaptureCameraBase();
+                MainCamera.clearFlags = CameraClearFlags.SolidColor;
+                Color bg = Color.Lerp(InputHub.SkyColor, InputHub.EffectivePrimary * 0.14f, InputHub.EffectiveBeat * 0.35f + InputHub.ComboEnergy * 0.25f);
+                bg.a = 1f;
+                MainCamera.backgroundColor = bg;
+
+                // Subtle 3D parallax sway + gentle beat punch on camera Z
+                float sway = InputHub.CameraSwayAmount;
+                float ox = Mathf.Sin(_elapsed * 0.42f) * 0.45f * sway;
+                float oy = Mathf.Cos(_elapsed * 0.31f) * 0.25f * sway;
+                float oz = InputHub.EffectiveBeat * 0.16f * InputHub.VisualIntensity * sway;
+                MainCamera.transform.position = _cameraBasePos + new Vector3(ox, oy, oz);
+                MainCamera.transform.rotation = _cameraBaseRot * Quaternion.Euler(-oy * 0.6f, ox * 0.8f, 0f);
+            }
+
+            if (RimLight != null)
+            {
+                float lightX = Mathf.Lerp(-10f, 10f, InputHub.TimelineProgress);
+                RimLight.transform.localPosition = new Vector3(lightX, 1.5f + InputHub.EffectiveBeat * 1.5f, 8.5f);
+                RimLight.color = Color.Lerp(InputHub.EffectivePrimary, InputHub.EffectiveSecondary, InputHub.EffectiveBeat * 0.6f);
+                RimLight.intensity = (5f + InputHub.EffectiveBeat * 8f + InputHub.ComboEnergy * 6f) * InputHub.VisualIntensity;
+            }
+
+            if (KeyLight != null)
+            {
+                KeyLight.color = Color.Lerp(Color.white, InputHub.EffectiveAccent, 0.18f + InputHub.FreezeAmount * 0.4f);
+            }
+        }
+    }
+}

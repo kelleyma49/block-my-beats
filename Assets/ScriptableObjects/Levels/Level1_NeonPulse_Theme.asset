@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79f17b72dfce5411789621bab7ac54db, type: 3}
+  m_Name: Level1_NeonPulse_Theme
+  m_EditorClassIdentifier: Lumines.Runtime::Lumines.Skins.LevelThemeConfig
+  LevelName: Neon Pulse
+  Subtitle: Synesthesia Awakening
+  SquaresToAdvance: 12
+  Bpm: 118
+  BeatsPerSweep: 8
+  GravityDropInterval: 0.85
+  BlockSkins: {fileID: 11400000, guid: 425c5c16fa7c143a8aaeb7fd2c263acb, type: 2}
+  SpecialSpawns:
+    SpecialChancePerCell: 0.16
+    ChainWeight: 1.6
+    FreezeWeight: 1
+    OverdriveWeight: 1
+    ReverseWeight: 1
+    BombWeight: 1.1
+    ColorDrainWeight: 0.7
+    DrillWeight: 1
+    ChameleonWeight: 1.2
+    PaintWeight: 1
+    MagnetWeight: 1
+    HeavyStoneWeight: 0.8
+    LockedIceWeight: 1
+    GhostWeight: 0.9
+  VisualizerPreset: 0
+  VisualizerPrimaryColor: {r: 0.08, g: 0.88, b: 1, a: 1}
+  VisualizerSecondaryColor: {r: 1, g: 0.22, b: 0.62, a: 1}
+  VisualizerAccentColor: {r: 0.25, g: 1, b: 0.85, a: 1}
+  SkyBackgroundColor: {r: 0.025, g: 0.035, b: 0.085, a: 1}
+  MusicProfile:
+    RootMidiNote: 45
+    ScaleSemitones: 000000000300000005000000070000000a0000000c0000000f00000011000000
+    SynthBrightness: 0.55
+    BassPunch: 0.8
+    ArpSubdivision: 2
