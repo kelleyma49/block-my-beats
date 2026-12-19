@@ -117,8 +117,29 @@ namespace Lumines.Visualizer
 
         public void CyclePreset()
         {
+            BuildAllModules();
+            if (_activePreset == VisualizerPresetType.Shadertoy && _shadertoyModule != null && _shadertoyModule.PresetCount > 1)
+            {
+                if (_shadertoyModule.ActivePresetIndex + 1 < _shadertoyModule.PresetCount)
+                {
+                    _shadertoyModule.SelectShadertoyPreset(_shadertoyModule.ActivePresetIndex + 1);
+                    return;
+                }
+            }
+
             int next = ((int)_activePreset + 1) % 5;
+            if ((VisualizerPresetType)next == VisualizerPresetType.Shadertoy && _shadertoyModule != null)
+            {
+                _shadertoyModule.SelectShadertoyPreset(0);
+            }
             SetPreset((VisualizerPresetType)next);
+        }
+
+        public void SelectShadertoyPreset(int index)
+        {
+            BuildAllModules();
+            _shadertoyModule?.SelectShadertoyPreset(index);
+            SetPreset(VisualizerPresetType.Shadertoy);
         }
 
         private void Update()

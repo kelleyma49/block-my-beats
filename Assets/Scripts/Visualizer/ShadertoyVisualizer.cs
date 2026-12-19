@@ -16,11 +16,20 @@ namespace Lumines.Visualizer
     public class ShadertoyVisualizer : VisualizerModuleBase
     {
         public const string DefaultExampleShaderName = "Lumines/Shadertoy/Day584_sfSyWD";
+        public const string FractalPyramidShaderName = "Lumines/Shadertoy/FractalPyramid_tsXBzS";
 
         [Header("Shadertoy Presets (Add any ShadertoyPresetAsset here)")]
         public List<ShadertoyPresetAsset> Presets = new List<ShadertoyPresetAsset>();
 
         [SerializeField] private int _activePresetIndex;
+
+        public int ActivePresetIndex => _activePresetIndex;
+
+        public ShadertoyPresetAsset GetPreset(int index)
+        {
+            if (Presets == null || index < 0 || index >= Presets.Count) return null;
+            return Presets[index];
+        }
 
         public ShadertoyPresetAsset ActiveShadertoyPreset =>
             (Presets != null && Presets.Count > 0)
@@ -155,17 +164,27 @@ namespace Lumines.Visualizer
         {
             if (Presets != null && Presets.Count > 0) return;
 
-            var fallback = ScriptableObject.CreateInstance<ShadertoyPresetAsset>();
-            fallback.DisplayName = "Day 584 (sfSyWD)";
-            fallback.Author = "kukovisuals";
-            fallback.SourceUrl = "https://www.shadertoy.com/view/sfSyWD";
-            fallback.LicenseName = "CC BY-NC-SA 4.0";
-            fallback.LicenseUrl = "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en";
-            fallback.ShaderAsset = Shader.Find(DefaultExampleShaderName);
-            fallback.BindAudioSpectrumToChannel0 = true;
-            fallback.TimeScale = 1.0f;
+            var day584 = ScriptableObject.CreateInstance<ShadertoyPresetAsset>();
+            day584.DisplayName = "Day 584 (sfSyWD)";
+            day584.Author = "kukovisuals";
+            day584.SourceUrl = "https://www.shadertoy.com/view/sfSyWD";
+            day584.LicenseName = "CC BY-NC-SA 4.0";
+            day584.LicenseUrl = "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en";
+            day584.ShaderAsset = Shader.Find(DefaultExampleShaderName);
+            day584.BindAudioSpectrumToChannel0 = true;
+            day584.TimeScale = 1.0f;
 
-            Presets = new List<ShadertoyPresetAsset> { fallback };
+            var fractalPyramid = ScriptableObject.CreateInstance<ShadertoyPresetAsset>();
+            fractalPyramid.DisplayName = "Fractal Pyramid (tsXBzS)";
+            fractalPyramid.Author = "bradjamesgrant";
+            fractalPyramid.SourceUrl = "https://www.shadertoy.com/view/tsXBzS";
+            fractalPyramid.LicenseName = "CC BY-NC-SA 4.0";
+            fractalPyramid.LicenseUrl = "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en";
+            fractalPyramid.ShaderAsset = Shader.Find(FractalPyramidShaderName);
+            fractalPyramid.BindAudioSpectrumToChannel0 = true;
+            fractalPyramid.TimeScale = 1.0f;
+
+            Presets = new List<ShadertoyPresetAsset> { day584, fractalPyramid };
             _activePresetIndex = 0;
         }
 

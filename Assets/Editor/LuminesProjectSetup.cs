@@ -185,28 +185,52 @@ namespace Lumines.Editor
                     GhostWeight = 1.4f
                 });
 
-            var shadertoyDay584 = BuildDay584ShadertoyPreset();
+            var shadertoyDay584 = BuildShadertoyPreset(
+                fileKey: "Shadertoy_Day584_sfSyWD",
+                shaderName: ShadertoyVisualizer.DefaultExampleShaderName,
+                displayName: "Day 584 (sfSyWD)",
+                author: "kukovisuals",
+                sourceUrl: "https://www.shadertoy.com/view/sfSyWD",
+                licenseName: "CC BY-NC-SA 4.0",
+                licenseUrl: "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en");
+
+            var shadertoyFractalPyramid = BuildShadertoyPreset(
+                fileKey: "Shadertoy_FractalPyramid_tsXBzS",
+                shaderName: ShadertoyVisualizer.FractalPyramidShaderName,
+                displayName: "Fractal Pyramid (tsXBzS)",
+                author: "bradjamesgrant",
+                sourceUrl: "https://www.shadertoy.com/view/tsXBzS",
+                licenseName: "CC BY-NC-SA 4.0",
+                licenseUrl: "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en");
+
             var volumeProfile = BuildUrpVolumeProfile();
-            BuildMainScene(new[] { level1, level2, level3, level4 }, volumeProfile, shadertoyDay584);
+            BuildMainScene(new[] { level1, level2, level3, level4 }, volumeProfile, new[] { shadertoyDay584, shadertoyFractalPyramid });
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[LuminesProjectSetup] Complete! Generated 4 replaceable per-level block packs, Shadertoy Day 584 preset, ScriptableObjects, and Assets/Scenes/LuminesMain.unity.");
+            Debug.Log("[LuminesProjectSetup] Complete! Generated 4 replaceable per-level block packs, Shadertoy presets (Day 584 & Fractal Pyramid), ScriptableObjects, and Assets/Scenes/LuminesMain.unity.");
         }
 
-        private static ShadertoyPresetAsset BuildDay584ShadertoyPreset()
+        private static ShadertoyPresetAsset BuildShadertoyPreset(
+            string fileKey,
+            string shaderName,
+            string displayName,
+            string author,
+            string sourceUrl,
+            string licenseName,
+            string licenseUrl)
         {
-            Shader shader = Shader.Find(ShadertoyVisualizer.DefaultExampleShaderName);
+            Shader shader = Shader.Find(shaderName);
             Material mat = null;
             if (shader != null)
             {
-                string matPath = $"{MaterialsRoot}/Shadertoy_Day584_sfSyWD.mat";
-                var created = new Material(shader) { name = "Shadertoy_Day584_sfSyWD" };
+                string matPath = $"{MaterialsRoot}/{fileKey}.mat";
+                var created = new Material(shader) { name = fileKey };
                 SaveOrReplaceAsset(created, matPath);
                 mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
             }
 
-            string presetPath = $"{ShadertoysRoot}/Shadertoy_Day584_sfSyWD.asset";
+            string presetPath = $"{ShadertoysRoot}/{fileKey}.asset";
             var preset = AssetDatabase.LoadAssetAtPath<ShadertoyPresetAsset>(presetPath);
             if (preset == null)
             {
@@ -214,11 +238,11 @@ namespace Lumines.Editor
                 AssetDatabase.CreateAsset(preset, presetPath);
             }
 
-            preset.DisplayName = "Day 584 (sfSyWD)";
-            preset.Author = "kukovisuals";
-            preset.SourceUrl = "https://www.shadertoy.com/view/sfSyWD";
-            preset.LicenseName = "CC BY-NC-SA 4.0";
-            preset.LicenseUrl = "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en";
+            preset.DisplayName = displayName;
+            preset.Author = author;
+            preset.SourceUrl = sourceUrl;
+            preset.LicenseName = licenseName;
+            preset.LicenseUrl = licenseUrl;
             preset.ShaderAsset = shader;
             preset.MaterialOverride = mat;
             preset.BindAudioSpectrumToChannel0 = true;
@@ -380,7 +404,7 @@ namespace Lumines.Editor
             return profile;
         }
 
-        private static void BuildMainScene(LevelThemeConfig[] themes, VolumeProfile volumeProfile, ShadertoyPresetAsset defaultShadertoy)
+        private static void BuildMainScene(LevelThemeConfig[] themes, VolumeProfile volumeProfile, ShadertoyPresetAsset[] defaultShadertoys)
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -427,9 +451,12 @@ namespace Lumines.Editor
             vizStage.InputHub = vizHub;
             vizStage.MainCamera = cam;
             vizStage.KeyLight = keyLight;
-            if (defaultShadertoy != null)
+            if (defaultShadertoys != null)
             {
-                vizStage.ShadertoyPresets.Add(defaultShadertoy);
+                foreach (var st in defaultShadertoys)
+                {
+                    if (st != null) vizStage.ShadertoyPresets.Add(st);
+                }
             }
 
             // 5. Board View Controller

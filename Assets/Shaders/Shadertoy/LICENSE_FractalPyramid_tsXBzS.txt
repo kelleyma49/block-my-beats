@@ -1,0 +1,18 @@
+Shadertoy Attribution & License Notice
+======================================
+
+Shader:      fractal pyramid
+Author:      bradjamesgrant
+Source URL:  https://www.shadertoy.com/view/tsXBzS
+License:     Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+License URL: https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en
+
+Original Description:
+- "Creating multiple shapes with one SDF evaluation by repeatedly rotating and folding space"
+
+Modifications Made:
+- Translated from Shadertoy GLSL to Unity URP HLSL (Shadertoy_FractalPyramid_tsXBzS.shader)
+  using ShadertoyCompat.hlsl.
+- Added Lumines Neon VisualizerInputHub reactive uniform bindings (beat-reactive fold breathing
+  and volumetric glow, combo energy, shockwave pulse, freeze tint, hue shift, and reactive iTime).
+- Distributed under the same CC BY-NC-SA 4.0 license terms.

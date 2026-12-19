@@ -202,26 +202,34 @@ namespace Lumines.UI
                 return;
             }
 
-            GUILayout.BeginArea(new Rect(14, y, 245, 390), _panelStyle);
+            GUILayout.BeginArea(new Rect(14, y, 245, 418), _panelStyle);
             GUILayout.BeginHorizontal();
             GUILayout.Label("3D VISUALIZER INPUTS", _headerStyle);
             if (GUILayout.Button("Hide", _buttonStyle, GUILayout.Width(44))) ShowVisualizerPanel = false;
             GUILayout.EndHorizontal();
 
             GUILayout.Label($"Canvas: {stage.ActivePresetName}", _labelStyle);
-            GUILayout.BeginHorizontal();
             if (GUILayout.Button("Cycle Canvas (Tab)", _buttonStyle))
             {
                 stage.CyclePreset();
             }
-            if (GUILayout.Button(stage.ActivePreset == VisualizerPresetType.Shadertoy ? "▶ Shadertoy" : "Shadertoy", _buttonStyle, GUILayout.Width(86)))
+
+            if (stage.ShadertoyModule != null && stage.ShadertoyModule.PresetCount > 0)
             {
-                if (stage.ActivePreset == VisualizerPresetType.Shadertoy && stage.ShadertoyModule != null && stage.ShadertoyModule.PresetCount > 1)
-                    stage.ShadertoyModule.CycleShadertoyPreset();
-                else
-                    stage.SetPreset(VisualizerPresetType.Shadertoy);
+                GUILayout.BeginHorizontal();
+                int count = stage.ShadertoyModule.PresetCount;
+                for (int i = 0; i < count; i++)
+                {
+                    var sp = stage.ShadertoyModule.GetPreset(i);
+                    string shortTitle = sp != null ? sp.DisplayName.Split('(')[0].Trim() : $"Shader {i + 1}";
+                    bool isCurrent = stage.ActivePreset == VisualizerPresetType.Shadertoy && stage.ShadertoyModule.ActivePresetIndex == i;
+                    if (GUILayout.Button(isCurrent ? $"▶ {shortTitle}" : shortTitle, _buttonStyle))
+                    {
+                        stage.SelectShadertoyPreset(i);
+                    }
+                }
+                GUILayout.EndHorizontal();
             }
-            GUILayout.EndHorizontal();
 
             string attribution = stage.ActiveShadertoyAttribution;
             if (!string.IsNullOrEmpty(attribution))
