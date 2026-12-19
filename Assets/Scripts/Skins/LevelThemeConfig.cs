@@ -9,7 +9,8 @@ namespace Lumines.Skins
         HarmonicSphere = 0,       // Beat-expanding geodesic sphere + orbital rings + 8-band 3D halo
         SynthwaveTerrain = 1,     // Undulating 3D grid valley + beat sun + horizon equalizer monoliths
         CrystalVortex = 2,        // Rotating 3D crystal prism tunnel + dual reactive cores
-        NebulaConstellation = 3   // Orbiting 3D starfield + pulsing energy orb + aurora ribbons
+        NebulaConstellation = 3,  // Orbiting 3D starfield + pulsing energy orb + aurora ribbons
+        Shadertoy = 4             // Reusable Shadertoy GLSL->URP canvas (includes Day 584 / sfSyWD)
     }
 
     [Serializable]

@@ -15,16 +15,25 @@ namespace Lumines.Visualizer
         public Light KeyLight;
         public Light RimLight;
 
+        [Header("Shadertoy Background Presets")]
+        public List<ShadertoyPresetAsset> ShadertoyPresets = new List<ShadertoyPresetAsset>();
+
         [SerializeField] private VisualizerPresetType _activePreset = VisualizerPresetType.HarmonicSphere;
         public VisualizerPresetType ActivePreset => _activePreset;
 
         private readonly Dictionary<VisualizerPresetType, VisualizerModuleBase> _modules = new();
+        private ShadertoyVisualizer _shadertoyModule;
         private Vector3 _cameraBasePos;
         private Quaternion _cameraBaseRot;
         private bool _cameraCaptured;
         private float _elapsed;
 
         public string ActivePresetName => _modules.TryGetValue(_activePreset, out var m) ? m.DisplayName : _activePreset.ToString();
+        public ShadertoyVisualizer ShadertoyModule => _shadertoyModule;
+        public string ActiveShadertoyAttribution =>
+            (_activePreset == VisualizerPresetType.Shadertoy && _shadertoyModule != null)
+                ? _shadertoyModule.ActiveAttributionLine
+                : null;
 
         private void Awake()
         {
@@ -73,6 +82,17 @@ namespace Lumines.Visualizer
             RegisterModule<SynthwaveTerrainVisualizer>(VisualizerPresetType.SynthwaveTerrain, "Module_SynthwaveTerrain");
             RegisterModule<CrystalVortexVisualizer>(VisualizerPresetType.CrystalVortex, "Module_CrystalVortex");
             RegisterModule<NebulaConstellationVisualizer>(VisualizerPresetType.NebulaConstellation, "Module_NebulaConstellation");
+
+            Transform stExisting = transform.Find("Module_Shadertoy");
+            GameObject stGo = stExisting != null ? stExisting.gameObject : new GameObject("Module_Shadertoy");
+            stGo.transform.SetParent(transform, false);
+            _shadertoyModule = stGo.GetComponent<ShadertoyVisualizer>() ?? stGo.AddComponent<ShadertoyVisualizer>();
+            if (ShadertoyPresets != null && ShadertoyPresets.Count > 0)
+            {
+                _shadertoyModule.SetPresets(ShadertoyPresets);
+            }
+            _shadertoyModule.BuildSceneGeometry();
+            _modules[VisualizerPresetType.Shadertoy] = _shadertoyModule;
         }
 
         private void RegisterModule<T>(VisualizerPresetType preset, string goName) where T : VisualizerModuleBase
@@ -97,7 +117,7 @@ namespace Lumines.Visualizer
 
         public void CyclePreset()
         {
-            int next = ((int)_activePreset + 1) % 4;
+            int next = ((int)_activePreset + 1) % 5;
             SetPreset((VisualizerPresetType)next);
         }
 

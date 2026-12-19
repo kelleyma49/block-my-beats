@@ -202,16 +202,31 @@ namespace Lumines.UI
                 return;
             }
 
-            GUILayout.BeginArea(new Rect(14, y, 245, 345), _panelStyle);
+            GUILayout.BeginArea(new Rect(14, y, 245, 390), _panelStyle);
             GUILayout.BeginHorizontal();
             GUILayout.Label("3D VISUALIZER INPUTS", _headerStyle);
             if (GUILayout.Button("Hide", _buttonStyle, GUILayout.Width(44))) ShowVisualizerPanel = false;
             GUILayout.EndHorizontal();
 
             GUILayout.Label($"Canvas: {stage.ActivePresetName}", _labelStyle);
-            if (GUILayout.Button("Cycle 3D Canvas (Tab)", _buttonStyle))
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Cycle Canvas (Tab)", _buttonStyle))
             {
                 stage.CyclePreset();
+            }
+            if (GUILayout.Button(stage.ActivePreset == VisualizerPresetType.Shadertoy ? "▶ Shadertoy" : "Shadertoy", _buttonStyle, GUILayout.Width(86)))
+            {
+                if (stage.ActivePreset == VisualizerPresetType.Shadertoy && stage.ShadertoyModule != null && stage.ShadertoyModule.PresetCount > 1)
+                    stage.ShadertoyModule.CycleShadertoyPreset();
+                else
+                    stage.SetPreset(VisualizerPresetType.Shadertoy);
+            }
+            GUILayout.EndHorizontal();
+
+            string attribution = stage.ActiveShadertoyAttribution;
+            if (!string.IsNullOrEmpty(attribution))
+            {
+                GUILayout.Label(attribution, _labelStyle);
             }
 
             GUILayout.Space(4);

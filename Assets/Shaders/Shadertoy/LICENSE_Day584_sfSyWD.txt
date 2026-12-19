@@ -1,0 +1,18 @@
+Shadertoy Attribution & License Notice
+======================================
+
+Shader:      Day 584
+Author:      kukovisuals
+Source URL:  https://www.shadertoy.com/view/sfSyWD
+License:     Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+License URL: https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en
+
+Original Credits (from shader comments):
+- Transparency & global glow accumulation pattern by @Shane
+- sdBox signed distance function by Inigo Quilez (iq)
+
+Modifications Made:
+- Translated from Shadertoy GLSL to Unity URP HLSL (Shadertoy_Day584_sfSyWD.shader) using ShadertoyCompat.hlsl.
+- Added Lumines Neon VisualizerInputHub reactive uniform bindings (beat-reactive core pulse,
+  combo energy, shockwave glow, freeze tint, hue shift, and timeline-reactive playback speed).
+- Distributed under the same CC BY-NC-SA 4.0 license terms.

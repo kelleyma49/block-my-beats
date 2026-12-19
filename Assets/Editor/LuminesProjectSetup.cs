@@ -25,6 +25,7 @@ namespace Lumines.Editor
         private const string MeshesRoot = "Assets/Art/ProceduralMeshes";
         private const string MaterialsRoot = "Assets/Art/Materials";
         private const string LevelsRoot = "Assets/ScriptableObjects/Levels";
+        private const string ShadertoysRoot = "Assets/ScriptableObjects/Shadertoys";
         private const string ScenePath = "Assets/Scenes/LuminesMain.unity";
         private const string VolumeProfilePath = "Assets/Settings/LuminesVolumeProfile.asset";
 
@@ -49,6 +50,7 @@ namespace Lumines.Editor
             EnsureFolder(PrefabsRoot);
             EnsureFolder("Assets/ScriptableObjects");
             EnsureFolder(LevelsRoot);
+            EnsureFolder(ShadertoysRoot);
             EnsureFolder("Assets/Scenes");
             EnsureFolder("Assets/Settings");
 
@@ -183,12 +185,48 @@ namespace Lumines.Editor
                     GhostWeight = 1.4f
                 });
 
+            var shadertoyDay584 = BuildDay584ShadertoyPreset();
             var volumeProfile = BuildUrpVolumeProfile();
-            BuildMainScene(new[] { level1, level2, level3, level4 }, volumeProfile);
+            BuildMainScene(new[] { level1, level2, level3, level4 }, volumeProfile, shadertoyDay584);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[LuminesProjectSetup] Complete! Generated 4 replaceable per-level block packs, prefabs, ScriptableObjects, and Assets/Scenes/LuminesMain.unity.");
+            Debug.Log("[LuminesProjectSetup] Complete! Generated 4 replaceable per-level block packs, Shadertoy Day 584 preset, ScriptableObjects, and Assets/Scenes/LuminesMain.unity.");
+        }
+
+        private static ShadertoyPresetAsset BuildDay584ShadertoyPreset()
+        {
+            Shader shader = Shader.Find(ShadertoyVisualizer.DefaultExampleShaderName);
+            Material mat = null;
+            if (shader != null)
+            {
+                string matPath = $"{MaterialsRoot}/Shadertoy_Day584_sfSyWD.mat";
+                var created = new Material(shader) { name = "Shadertoy_Day584_sfSyWD" };
+                SaveOrReplaceAsset(created, matPath);
+                mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            }
+
+            string presetPath = $"{ShadertoysRoot}/Shadertoy_Day584_sfSyWD.asset";
+            var preset = AssetDatabase.LoadAssetAtPath<ShadertoyPresetAsset>(presetPath);
+            if (preset == null)
+            {
+                preset = ScriptableObject.CreateInstance<ShadertoyPresetAsset>();
+                AssetDatabase.CreateAsset(preset, presetPath);
+            }
+
+            preset.DisplayName = "Day 584 (sfSyWD)";
+            preset.Author = "kukovisuals";
+            preset.SourceUrl = "https://www.shadertoy.com/view/sfSyWD";
+            preset.LicenseName = "CC BY-NC-SA 4.0";
+            preset.LicenseUrl = "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en";
+            preset.ShaderAsset = shader;
+            preset.MaterialOverride = mat;
+            preset.BindAudioSpectrumToChannel0 = true;
+            preset.TimeScale = 1.0f;
+            preset.ReactToTimelineDirection = true;
+            preset.ReactToFreezeAndOverdrive = true;
+            EditorUtility.SetDirty(preset);
+            return preset;
         }
 
         public static void SetupAllFromBatchmode()
@@ -342,7 +380,7 @@ namespace Lumines.Editor
             return profile;
         }
 
-        private static void BuildMainScene(LevelThemeConfig[] themes, VolumeProfile volumeProfile)
+        private static void BuildMainScene(LevelThemeConfig[] themes, VolumeProfile volumeProfile, ShadertoyPresetAsset defaultShadertoy)
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -389,6 +427,10 @@ namespace Lumines.Editor
             vizStage.InputHub = vizHub;
             vizStage.MainCamera = cam;
             vizStage.KeyLight = keyLight;
+            if (defaultShadertoy != null)
+            {
+                vizStage.ShadertoyPresets.Add(defaultShadertoy);
+            }
 
             // 5. Board View Controller
             var boardViewGo = new GameObject("BoardViewController");
