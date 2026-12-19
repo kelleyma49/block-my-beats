@@ -57,10 +57,10 @@ namespace Lumines.Visualizer
             {
                 var rimGo = new GameObject("VisualizerRimLight");
                 rimGo.transform.SetParent(transform, false);
-                rimGo.transform.localPosition = new Vector3(0f, 3f, 8f);
+                rimGo.transform.localPosition = new Vector3(0f, 3f, 12f);
                 RimLight = rimGo.AddComponent<Light>();
                 RimLight.type = LightType.Point;
-                RimLight.range = 40f;
+                RimLight.range = 18f;
                 RimLight.intensity = 6f;
             }
         }
@@ -112,7 +112,7 @@ namespace Lumines.Visualizer
                 activeMod.UpdateVisualizer(InputHub, dt, _elapsed);
             }
 
-            // Reactive 3D stage lighting & sky color
+            // Keep MainCamera rock-steady so the playing field never pulses or sways with the beat!
             if (MainCamera != null)
             {
                 CaptureCameraBase();
@@ -120,20 +120,21 @@ namespace Lumines.Visualizer
                 Color bg = Color.Lerp(InputHub.SkyColor, InputHub.EffectivePrimary * 0.14f, InputHub.EffectiveBeat * 0.35f + InputHub.ComboEnergy * 0.25f);
                 bg.a = 1f;
                 MainCamera.backgroundColor = bg;
-
-                // Subtle 3D parallax sway + gentle beat punch on camera Z
-                float sway = InputHub.CameraSwayAmount;
-                float ox = Mathf.Sin(_elapsed * 0.42f) * 0.45f * sway;
-                float oy = Mathf.Cos(_elapsed * 0.31f) * 0.25f * sway;
-                float oz = InputHub.EffectiveBeat * 0.16f * InputHub.VisualIntensity * sway;
-                MainCamera.transform.position = _cameraBasePos + new Vector3(ox, oy, oz);
-                MainCamera.transform.rotation = _cameraBaseRot * Quaternion.Euler(-oy * 0.6f, ox * 0.8f, 0f);
+                MainCamera.transform.position = _cameraBasePos;
+                MainCamera.transform.rotation = _cameraBaseRot;
             }
+
+            // Apply 3D parallax sway exclusively to the background visualizer stage behind the board
+            float sway = InputHub.CameraSwayAmount;
+            float ox = Mathf.Sin(_elapsed * 0.42f) * 0.65f * sway;
+            float oy = Mathf.Cos(_elapsed * 0.31f) * 0.35f * sway;
+            transform.localPosition = new Vector3(ox, oy, 0f);
+            transform.localRotation = Quaternion.Euler(-oy * 1.4f, ox * 1.8f, 0f);
 
             if (RimLight != null)
             {
                 float lightX = Mathf.Lerp(-10f, 10f, InputHub.TimelineProgress);
-                RimLight.transform.localPosition = new Vector3(lightX, 1.5f + InputHub.EffectiveBeat * 1.5f, 8.5f);
+                RimLight.transform.localPosition = new Vector3(lightX, 1.5f + InputHub.EffectiveBeat * 1.5f, 12.5f);
                 RimLight.color = Color.Lerp(InputHub.EffectivePrimary, InputHub.EffectiveSecondary, InputHub.EffectiveBeat * 0.6f);
                 RimLight.intensity = (5f + InputHub.EffectiveBeat * 8f + InputHub.ComboEnergy * 6f) * InputHub.VisualIntensity;
             }

@@ -401,7 +401,7 @@ namespace Lumines.Gameplay
             float worldX = GridOrigin.x + (_board.TimelineX - 0.5f) * CellSize;
             _timelineBar.localPosition = new Vector3(worldX, -0.35f, -0.18f);
 
-            float widthScale = 1f + beatPulse * 0.45f + (_board.IsOverdriveActive ? 0.65f : 0f);
+            float widthScale = 1f + (_board.IsOverdriveActive ? 0.65f : 0f);
             _timelineBar.localScale = new Vector3(widthScale, 1f, 1f);
 
             Color barColor = _activeSkin.TimelineBarColor;
@@ -419,7 +419,7 @@ namespace Lumines.Gameplay
             }
             else
             {
-                barColor.a = 0.72f + beatPulse * 0.25f;
+                barColor.a = 0.85f;
             }
 
             MaterialHelper.SetBaseColor(_timelineBarMat, barColor);

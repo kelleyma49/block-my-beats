@@ -146,11 +146,10 @@ namespace Lumines.Skins
                     MaterialHelper.SetEmission(_emblemMatInstance, ec * (isOddBeat ? 0.1f : 1.6f));
                 }
             }
-            // BOMB: ticks and pulses rhythmically with the tempo!
+            // BOMB: ticks emblem rhythmically with tempo (body stays steady on the grid)
             else if (_cell.Special == SpecialBlockType.Bomb)
             {
-                scalePulse = 1f + beatPulse * 0.09f;
-                emissionBoost = 0.7f + beatPulse * 1.5f;
+                emissionBoost = 0.85f;
             }
             // LOCKED / ICED: show full ice shell before first sweep, fractured/dimmed after first sweep!
             else if (_cell.Special == SpecialBlockType.LockedIce)
@@ -171,19 +170,17 @@ namespace Lumines.Skins
                 emissionBoost = 0.08f;
             }
 
-            // MATCHED & PENDING CLEAR STATES
+            // MATCHED & PENDING CLEAR STATES (steady glow, no beat pulsing on the playing field)
             if (_cell.IsPendingClear)
             {
                 float flash = 0.65f + 0.35f * Mathf.Sin(time * 28f);
                 baseColor = Color.Lerp(baseColor, Color.white, 0.55f * flash);
                 emissionBoost = _skin.MatchedEmissionIntensity * 1.75f;
-                scalePulse = 1.04f + 0.04f * flash;
             }
             else if (_cell.IsMatched)
             {
-                baseColor = Color.Lerp(baseColor, _skin.MatchedHighlightColor, 0.28f + beatPulse * 0.22f);
-                emissionBoost = _skin.MatchedEmissionIntensity * (0.85f + beatPulse * 0.45f);
-                scalePulse = 1f + beatPulse * 0.045f;
+                baseColor = Color.Lerp(baseColor, _skin.MatchedHighlightColor, 0.35f);
+                emissionBoost = _skin.MatchedEmissionIntensity;
             }
 
             MaterialHelper.SetBaseColor(_bodyMatInstance, baseColor);
@@ -197,7 +194,7 @@ namespace Lumines.Skins
                 if (showFrame && _matchMatInstance != null)
                 {
                     Color frameColor = _cell.IsPendingClear ? Color.white : _skin.MatchedHighlightColor;
-                    frameColor.a = _cell.IsPendingClear ? 0.95f : (0.55f + beatPulse * 0.4f);
+                    frameColor.a = _cell.IsPendingClear ? 0.95f : 0.78f;
                     MaterialHelper.SetBaseColor(_matchMatInstance, frameColor);
                 }
             }
