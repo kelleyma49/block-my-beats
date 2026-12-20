@@ -66,6 +66,25 @@ jobs:
         with:
           lfs: true
 
+      - name: Check Unity license configuration
+        env:
+          UNITY_LICENSE_SERVER: ${{ vars.UNITY_LICENSE_SERVER }}
+        run: |
+          if [ -n "$UNITY_LICENSE_SERVER" ]; then
+            exit 0
+          fi
+          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ] || \
+             { [ -z "$UNITY_LICENSE" ] && [ -z "$UNITY_SERIAL" ]; }; then
+            echo "::error::Configure UNITY_EMAIL and UNITY_PASSWORD plus UNITY_LICENSE (Personal) or UNITY_SERIAL (Pro), or set vars.UNITY_LICENSE_SERVER. See https://game.ci/docs/github/activation/"
+            exit 1
+          fi
+
+      - name: Free disk space for Unity editor images
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          swap-storage: false
+
       - name: Restore Unity Library cache
         uses: actions/cache@v4
         with:
