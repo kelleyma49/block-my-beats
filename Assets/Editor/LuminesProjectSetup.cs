@@ -203,12 +203,23 @@ namespace Lumines.Editor
                 licenseName: "CC BY-NC-SA 4.0",
                 licenseUrl: "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en");
 
+            var shadertoy1130H = BuildShadertoyPreset(
+                fileKey: "Shadertoy_1130H_7cSyDW",
+                shaderName: ShadertoyVisualizer.Shader1130HImageName,
+                displayName: "1130 H (7cSyDW)",
+                author: "metaglsl",
+                sourceUrl: "https://www.shadertoy.com/view/7cSyDW",
+                licenseName: "CC BY-NC-SA 4.0",
+                licenseUrl: "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en",
+                bufferAShaderName: ShadertoyVisualizer.Shader1130HBufferAName,
+                bufferAScale: 0.70f);
+
             var volumeProfile = BuildUrpVolumeProfile();
-            BuildMainScene(new[] { level1, level2, level3, level4 }, volumeProfile, new[] { shadertoyDay584, shadertoyFractalPyramid });
+            BuildMainScene(new[] { level1, level2, level3, level4 }, volumeProfile, new[] { shadertoyDay584, shadertoyFractalPyramid, shadertoy1130H });
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[LuminesProjectSetup] Complete! Generated 4 replaceable per-level block packs, Shadertoy presets (Day 584 & Fractal Pyramid), ScriptableObjects, and Assets/Scenes/LuminesMain.unity.");
+            Debug.Log("[LuminesProjectSetup] Complete! Generated 4 replaceable per-level block packs, Shadertoy presets (Day 584, Fractal Pyramid & 1130 H), ScriptableObjects, and Assets/Scenes/LuminesMain.unity.");
         }
 
         private static ShadertoyPresetAsset BuildShadertoyPreset(
@@ -218,7 +229,9 @@ namespace Lumines.Editor
             string author,
             string sourceUrl,
             string licenseName,
-            string licenseUrl)
+            string licenseUrl,
+            string bufferAShaderName = null,
+            float bufferAScale = 0.75f)
         {
             Shader shader = Shader.Find(shaderName);
             Material mat = null;
@@ -228,6 +241,16 @@ namespace Lumines.Editor
                 var created = new Material(shader) { name = fileKey };
                 SaveOrReplaceAsset(created, matPath);
                 mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            }
+
+            Shader bufAShader = !string.IsNullOrEmpty(bufferAShaderName) ? Shader.Find(bufferAShaderName) : null;
+            Material bufAMat = null;
+            if (bufAShader != null)
+            {
+                string bufMatPath = $"{MaterialsRoot}/{fileKey}_BufferA.mat";
+                var createdBuf = new Material(bufAShader) { name = $"{fileKey}_BufferA" };
+                SaveOrReplaceAsset(createdBuf, bufMatPath);
+                bufAMat = AssetDatabase.LoadAssetAtPath<Material>(bufMatPath);
             }
 
             string presetPath = $"{ShadertoysRoot}/{fileKey}.asset";
@@ -245,7 +268,10 @@ namespace Lumines.Editor
             preset.LicenseUrl = licenseUrl;
             preset.ShaderAsset = shader;
             preset.MaterialOverride = mat;
-            preset.BindAudioSpectrumToChannel0 = true;
+            preset.BufferAShaderAsset = bufAShader;
+            preset.BufferAMaterialOverride = bufAMat;
+            preset.BufferAResolutionScale = bufferAScale;
+            preset.BindAudioSpectrumToChannel0 = bufAShader == null;
             preset.TimeScale = 1.0f;
             preset.ReactToTimelineDirection = true;
             preset.ReactToFreezeAndOverdrive = true;

@@ -17,6 +17,8 @@ namespace Lumines.Visualizer
     {
         public const string DefaultExampleShaderName = "Lumines/Shadertoy/Day584_sfSyWD";
         public const string FractalPyramidShaderName = "Lumines/Shadertoy/FractalPyramid_tsXBzS";
+        public const string Shader1130HBufferAName = "Lumines/Shadertoy/1130H_7cSyDW_BufferA";
+        public const string Shader1130HImageName = "Lumines/Shadertoy/1130H_7cSyDW_Image";
 
         [Header("Shadertoy Presets (Add any ShadertoyPresetAsset here)")]
         public List<ShadertoyPresetAsset> Presets = new List<ShadertoyPresetAsset>();
@@ -61,6 +63,8 @@ namespace Lumines.Visualizer
         private MeshRenderer _quadRenderer;
         private Transform _quadTransform;
         private Material _runtimeMat;
+        private Material _bufferAMat;
+        private RenderTexture _bufferART;
         private Texture2D _audioChannelTex;
         private Color32[] _audioPixels;
 
@@ -184,7 +188,19 @@ namespace Lumines.Visualizer
             fractalPyramid.BindAudioSpectrumToChannel0 = true;
             fractalPyramid.TimeScale = 1.0f;
 
-            Presets = new List<ShadertoyPresetAsset> { day584, fractalPyramid };
+            var shader1130H = ScriptableObject.CreateInstance<ShadertoyPresetAsset>();
+            shader1130H.DisplayName = "1130 H (7cSyDW)";
+            shader1130H.Author = "metaglsl";
+            shader1130H.SourceUrl = "https://www.shadertoy.com/view/7cSyDW";
+            shader1130H.LicenseName = "CC BY-NC-SA 4.0";
+            shader1130H.LicenseUrl = "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en";
+            shader1130H.BufferAShaderAsset = Shader.Find(Shader1130HBufferAName);
+            shader1130H.ShaderAsset = Shader.Find(Shader1130HImageName);
+            shader1130H.BufferAResolutionScale = 0.70f;
+            shader1130H.BindAudioSpectrumToChannel0 = false;
+            shader1130H.TimeScale = 1.0f;
+
+            Presets = new List<ShadertoyPresetAsset> { day584, fractalPyramid, shader1130H };
             _activePresetIndex = 0;
         }
 
@@ -192,8 +208,30 @@ namespace Lumines.Visualizer
         {
             if (_quadRenderer == null) return;
             if (_runtimeMat != null) Destroy(_runtimeMat);
+            if (_bufferAMat != null) { Destroy(_bufferAMat); _bufferAMat = null; }
 
             var preset = ActiveShadertoyPreset;
+
+            // Build optional Buffer A pass material
+            if (preset != null && preset.HasBufferAPass)
+            {
+                if (preset.BufferAMaterialOverride != null)
+                {
+                    _bufferAMat = new Material(preset.BufferAMaterialOverride);
+                }
+                else if (preset.BufferAShaderAsset != null)
+                {
+                    _bufferAMat = new Material(preset.BufferAShaderAsset)
+                    {
+                        name = $"ShadertoyBufferAMat_{preset.DisplayName}"
+                    };
+                }
+            }
+            else
+            {
+                ReleaseBufferART();
+            }
+
             if (preset != null && preset.MaterialOverride != null)
             {
                 _runtimeMat = new Material(preset.MaterialOverride);
@@ -216,32 +254,74 @@ namespace Lumines.Visualizer
                 };
             }
 
-            BindChannelTextures(preset);
+            BindChannelTextures(_runtimeMat, preset, bindBufferAToChannel0: _bufferAMat != null);
+            if (_bufferAMat != null)
+            {
+                BindChannelTextures(_bufferAMat, preset, bindBufferAToChannel0: false);
+            }
+
             _quadRenderer.sharedMaterial = _runtimeMat;
         }
 
-        private void BindChannelTextures(ShadertoyPresetAsset preset)
+        private void BindChannelTextures(Material targetMat, ShadertoyPresetAsset preset, bool bindBufferAToChannel0)
         {
-            if (_runtimeMat == null) return;
+            if (targetMat == null) return;
 
-            Texture ch0 = preset != null && preset.Channel0 != null
-                ? preset.Channel0
-                : (preset == null || preset.BindAudioSpectrumToChannel0 ? _audioChannelTex : Texture2D.blackTexture);
+            Texture ch0 = bindBufferAToChannel0 && _bufferART != null
+                ? _bufferART
+                : (preset != null && preset.Channel0 != null
+                    ? (Texture)preset.Channel0
+                    : (preset == null || preset.BindAudioSpectrumToChannel0 ? (Texture)_audioChannelTex : Texture2D.blackTexture));
             Texture ch1 = preset != null && preset.Channel1 != null ? preset.Channel1 : Texture2D.blackTexture;
             Texture ch2 = preset != null && preset.Channel2 != null ? preset.Channel2 : Texture2D.blackTexture;
             Texture ch3 = preset != null && preset.Channel3 != null ? preset.Channel3 : Texture2D.blackTexture;
 
-            SetChannel(IdChannel0, IdChanRes0, ch0);
-            SetChannel(IdChannel1, IdChanRes1, ch1);
-            SetChannel(IdChannel2, IdChanRes2, ch2);
-            SetChannel(IdChannel3, IdChanRes3, ch3);
+            SetChannel(targetMat, IdChannel0, IdChanRes0, ch0);
+            SetChannel(targetMat, IdChannel1, IdChanRes1, ch1);
+            SetChannel(targetMat, IdChannel2, IdChanRes2, ch2);
+            SetChannel(targetMat, IdChannel3, IdChanRes3, ch3);
         }
 
-        private void SetChannel(int texId, int resId, Texture tex)
+        private void SetChannel(Material targetMat, int texId, int resId, Texture tex)
         {
-            if (tex == null) return;
-            if (_runtimeMat.HasProperty(texId)) _runtimeMat.SetTexture(texId, tex);
-            if (_runtimeMat.HasProperty(resId)) _runtimeMat.SetVector(resId, new Vector4(tex.width, tex.height, 1f, 0f));
+            if (targetMat == null || tex == null) return;
+            if (targetMat.HasProperty(texId)) targetMat.SetTexture(texId, tex);
+            if (targetMat.HasProperty(resId)) targetMat.SetVector(resId, new Vector4(tex.width, tex.height, 1f, 0f));
+        }
+
+        private void EnsureBufferART(int targetW, int targetH)
+        {
+            targetW = Mathf.Clamp(targetW, 64, 3840);
+            targetH = Mathf.Clamp(targetH, 64, 2160);
+
+            if (_bufferART != null && _bufferART.width == targetW && _bufferART.height == targetH)
+                return;
+
+            ReleaseBufferART();
+
+            RenderTextureFormat rtFormat = SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGBHalf)
+                ? RenderTextureFormat.ARGBHalf
+                : RenderTextureFormat.ARGB32;
+
+            _bufferART = new RenderTexture(targetW, targetH, 0, rtFormat)
+            {
+                name = "ShadertoyBufferA_RT",
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp,
+                useMipMap = false,
+                autoGenerateMips = false
+            };
+            _bufferART.Create();
+        }
+
+        private void ReleaseBufferART()
+        {
+            if (_bufferART != null)
+            {
+                _bufferART.Release();
+                Destroy(_bufferART);
+                _bufferART = null;
+            }
         }
 
         public override void UpdateVisualizer(VisualizerInputHub hub, float dt, float elapsedTime)
@@ -268,34 +348,53 @@ namespace Lumines.Visualizer
             _shaderTime += dt * speedFactor;
             _frameCount++;
 
-            // Standard Shadertoy uniforms
-            float w = Mathf.Max(1f, Screen.width);
-            float h = Mathf.Max(1f, Screen.height);
-            _runtimeMat.SetVector(IdResolution, new Vector4(w, h, 1f, 0f));
-            _runtimeMat.SetFloat(IdTime, _shaderTime);
-            _runtimeMat.SetFloat(IdTimeDelta, dt);
-            _runtimeMat.SetFloat(IdFrame, _frameCount);
-            _runtimeMat.SetVector(IdMouse, _mouseUniform);
-
             DateTime now = DateTime.Now;
             float secsOfDay = now.Hour * 3600f + now.Minute * 60f + now.Second + now.Millisecond * 0.001f;
-            _runtimeMat.SetVector(IdDate, new Vector4(now.Year, now.Month - 1, now.Day, secsOfDay));
+            Vector4 dateVec = new Vector4(now.Year, now.Month - 1, now.Day, secsOfDay);
+
+            float w = Mathf.Max(1f, Screen.width);
+            float h = Mathf.Max(1f, Screen.height);
+
+            // Multi-pass support: render Buffer A to RenderTexture and bind to Image pass iChannel0
+            if (_bufferAMat != null)
+            {
+                float scale = preset != null ? Mathf.Clamp(preset.BufferAResolutionScale, 0.25f, 1.0f) : 0.75f;
+                EnsureBufferART(Mathf.RoundToInt(w * scale), Mathf.RoundToInt(h * scale));
+                PushUniforms(_bufferAMat, _bufferART.width, _bufferART.height, dt, dateVec, hub);
+                Graphics.Blit(Texture2D.blackTexture, _bufferART, _bufferAMat);
+                SetChannel(_runtimeMat, IdChannel0, IdChanRes0, _bufferART);
+            }
+
+            PushUniforms(_runtimeMat, w, h, dt, dateVec, hub);
+        }
+
+        private void PushUniforms(Material mat, float resW, float resH, float dt, Vector4 dateVec, VisualizerInputHub hub)
+        {
+            if (mat == null) return;
+
+            // Standard Shadertoy uniforms
+            mat.SetVector(IdResolution, new Vector4(resW, resH, 1f, 0f));
+            mat.SetFloat(IdTime, _shaderTime);
+            mat.SetFloat(IdTimeDelta, dt);
+            mat.SetFloat(IdFrame, _frameCount);
+            mat.SetVector(IdMouse, _mouseUniform);
+            mat.SetVector(IdDate, dateVec);
 
             // Lumines VisualizerInputHub reactive uniforms
-            _runtimeMat.SetFloat(IdBeatInput, hub.EffectiveBeat);
-            _runtimeMat.SetFloat(IdBarInput, hub.BarInput);
-            _runtimeMat.SetFloat(IdTimelineProgress, hub.TimelineProgress);
-            _runtimeMat.SetFloat(IdTimelineDirection, hub.TimelineDirection);
-            _runtimeMat.SetFloat(IdComboEnergy, hub.ComboEnergy);
-            _runtimeMat.SetFloat(IdBoardDensity, hub.BoardDensity);
-            _runtimeMat.SetFloat(IdShockwavePulse, hub.ShockwavePulse);
-            _runtimeMat.SetFloat(IdFreezeAmount, hub.FreezeAmount);
-            _runtimeMat.SetFloat(IdOverdriveAmount, hub.OverdriveAmount);
-            _runtimeMat.SetFloat(IdVisualIntensity, hub.VisualIntensity);
-            _runtimeMat.SetFloat(IdHueShift, hub.HueShift);
-            _runtimeMat.SetVector(IdPrimaryColor, hub.EffectivePrimary);
-            _runtimeMat.SetVector(IdSecondaryColor, hub.EffectiveSecondary);
-            _runtimeMat.SetVector(IdAccentColor, hub.EffectiveAccent);
+            mat.SetFloat(IdBeatInput, hub.EffectiveBeat);
+            mat.SetFloat(IdBarInput, hub.BarInput);
+            mat.SetFloat(IdTimelineProgress, hub.TimelineProgress);
+            mat.SetFloat(IdTimelineDirection, hub.TimelineDirection);
+            mat.SetFloat(IdComboEnergy, hub.ComboEnergy);
+            mat.SetFloat(IdBoardDensity, hub.BoardDensity);
+            mat.SetFloat(IdShockwavePulse, hub.ShockwavePulse);
+            mat.SetFloat(IdFreezeAmount, hub.FreezeAmount);
+            mat.SetFloat(IdOverdriveAmount, hub.OverdriveAmount);
+            mat.SetFloat(IdVisualIntensity, hub.VisualIntensity);
+            mat.SetFloat(IdHueShift, hub.HueShift);
+            mat.SetVector(IdPrimaryColor, hub.EffectivePrimary);
+            mat.SetVector(IdSecondaryColor, hub.EffectiveSecondary);
+            mat.SetVector(IdAccentColor, hub.EffectiveAccent);
         }
 
         private void FitQuadBehindBoardToCamera()
@@ -364,6 +463,8 @@ namespace Lumines.Visualizer
 
         private void OnDestroy()
         {
+            ReleaseBufferART();
+            if (_bufferAMat != null) Destroy(_bufferAMat);
             if (_runtimeMat != null) Destroy(_runtimeMat);
             if (_audioChannelTex != null) Destroy(_audioChannelTex);
         }

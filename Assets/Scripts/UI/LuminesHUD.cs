@@ -202,7 +202,11 @@ namespace Lumines.UI
                 return;
             }
 
-            GUILayout.BeginArea(new Rect(14, y, 245, 418), _panelStyle);
+            int stCount = stage.ShadertoyModule != null ? stage.ShadertoyModule.PresetCount : 0;
+            int stRows = Mathf.CeilToInt(stCount / 2f);
+            float panelHeight = 385f + stRows * 26f;
+
+            GUILayout.BeginArea(new Rect(14, y, 245, panelHeight), _panelStyle);
             GUILayout.BeginHorizontal();
             GUILayout.Label("3D VISUALIZER INPUTS", _headerStyle);
             if (GUILayout.Button("Hide", _buttonStyle, GUILayout.Width(44))) ShowVisualizerPanel = false;
@@ -214,21 +218,23 @@ namespace Lumines.UI
                 stage.CyclePreset();
             }
 
-            if (stage.ShadertoyModule != null && stage.ShadertoyModule.PresetCount > 0)
+            if (stCount > 0)
             {
-                GUILayout.BeginHorizontal();
-                int count = stage.ShadertoyModule.PresetCount;
-                for (int i = 0; i < count; i++)
+                for (int i = 0; i < stCount; i += 2)
                 {
-                    var sp = stage.ShadertoyModule.GetPreset(i);
-                    string shortTitle = sp != null ? sp.DisplayName.Split('(')[0].Trim() : $"Shader {i + 1}";
-                    bool isCurrent = stage.ActivePreset == VisualizerPresetType.Shadertoy && stage.ShadertoyModule.ActivePresetIndex == i;
-                    if (GUILayout.Button(isCurrent ? $"▶ {shortTitle}" : shortTitle, _buttonStyle))
+                    GUILayout.BeginHorizontal();
+                    for (int j = i; j < Mathf.Min(i + 2, stCount); j++)
                     {
-                        stage.SelectShadertoyPreset(i);
+                        var sp = stage.ShadertoyModule.GetPreset(j);
+                        string shortTitle = sp != null ? sp.DisplayName.Split('(')[0].Trim() : $"Shader {j + 1}";
+                        bool isCurrent = stage.ActivePreset == VisualizerPresetType.Shadertoy && stage.ShadertoyModule.ActivePresetIndex == j;
+                        if (GUILayout.Button(isCurrent ? $"▶ {shortTitle}" : shortTitle, _buttonStyle))
+                        {
+                            stage.SelectShadertoyPreset(j);
+                        }
                     }
+                    GUILayout.EndHorizontal();
                 }
-                GUILayout.EndHorizontal();
             }
 
             string attribution = stage.ActiveShadertoyAttribution;

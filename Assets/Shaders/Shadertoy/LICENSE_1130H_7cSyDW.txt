@@ -1,0 +1,19 @@
+Shadertoy Attribution & License Notice
+======================================
+
+Shader:      1130 H
+Author:      metaglsl
+Source URL:  https://www.shadertoy.com/view/7cSyDW
+License:     Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+License URL: https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en
+
+Passes:
+- Buffer A: Volumetric raymarched fractal tunnel (Shadertoy_1130H_7cSyDW_BufferA.shader)
+- Image:    48-tap golden-angle radial depth-of-field blur sampling Buffer A via iChannel0
+            (Shadertoy_1130H_7cSyDW_Image.shader)
+
+Modifications Made:
+- Translated from Shadertoy GLSL (Buffer A + Image) to Unity URP HLSL using ShadertoyCompat.hlsl.
+- Added Lumines Neon VisualizerInputHub reactive uniform bindings (beat-reactive tunnel breathing
+  and glow boost, combo energy, shockwave pulse, freeze tint, hue shift, and reactive iTime).
+- Distributed under the same CC BY-NC-SA 4.0 license terms.
