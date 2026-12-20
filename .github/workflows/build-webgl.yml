@@ -56,6 +56,7 @@ jobs:
     env:
       UNITY_FORMAT: github
       UNITY_NON_INTERACTIVE: '1'
+      UNITY_LICENSE_SERIAL: ${{ secrets.UNITY_LICENSE_SERIAL }}
       WEBGL_BUILD_OUTPUT: build/WebGL
 
     steps:
@@ -199,7 +200,7 @@ jobs:
           path: ./build/WebGL
 
       - name: Return Unity serial license seat
-        if: always() && vars.UNITY_LICENSE_SERVER == '' && secrets.UNITY_LICENSE_SERIAL != ''
+        if: always() && vars.UNITY_LICENSE_SERVER == '' && env.UNITY_LICENSE_SERIAL != ''
         env:
           UNITY_SERVICE_ACCOUNT_ID: ${{ secrets.UNITY_SERVICE_ACCOUNT_ID }}
           UNITY_SERVICE_ACCOUNT_SECRET: ${{ secrets.UNITY_SERVICE_ACCOUNT_SECRET }}
