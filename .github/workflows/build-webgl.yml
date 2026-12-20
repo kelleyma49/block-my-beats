@@ -80,7 +80,6 @@ jobs:
           unityVersion: auto
           testMode: editmode
           artifactsPath: test-results
-          coverageEnabled: false
           githubToken: ''
           unityLicensingServer: ${{ vars.UNITY_LICENSE_SERVER }}
 
