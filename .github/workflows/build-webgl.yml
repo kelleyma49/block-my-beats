@@ -96,6 +96,7 @@ jobs:
       - name: Run EditMode unit tests
         uses: game-ci/unity-test-runner@v4
         with:
+          cliVersion: v0.1.86
           unityVersion: auto
           testMode: editmode
           artifactsPath: test-results
